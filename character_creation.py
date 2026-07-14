@@ -2,7 +2,7 @@ import random
 
 #Race and class lists
 
-races = ["Dragonborn", "Dwarf", "Elf", "Gnome", "Half-elf", "Half-orc", "Halfling", "Human", "Tiefling"]
+# races = ["Dragonborn", "Dwarf", "Elf", "Gnome", "Half-elf", "Half-orc", "Halfling", "Human", "Tiefling"]
 
 # classes = ["Barbarian", "Bard", "Cleric", "Druid", "Fighter", "Monk", "Paladin", "Ranger", "Rogue", "Sorceror", "Warlock", "Wizard"]
 
@@ -37,6 +37,31 @@ classes_data = {
     "Wizard": {"hit_dice": 6, "starting_gold": 100}
 
 }
+
+races_data = {
+
+    "Dragonborn": {"base_bonus": {"STR": 2, "CHA": 1}},
+
+    "Dwarf": {"base_bonus": {"CON": 2}, "subraces": {"Hill Dwarf": {"WIS": 1}, "Mountain Dwarf": {"STR": 2}}},
+
+    "Elf": {"base_bonus": {"DEX": 2}, "subraces": {"High Elf": {"INT": 1}, "Wood Elf": {"WIS": 1}, "Drow Elf": {"CHA": 1}}},
+
+    "Gnome": {"base_bonus": {"INT": 2}, "subraces": {"Forest Gnome": {"DEX": 1}, "Rock Gnome": {"CON": 1}}},
+
+    "Half-Elf": {"base_bonus": {"CHA": 2}},
+
+    "Half-Orc": {"base_bonus": {"STR": 2, "CON": 1}},
+
+    "Halfling": {"base_bonus": {"DEX": 2}, "subraces": {"Lightfoot Halfling": {"CHA": 1}, "Stout Halfling": {"CON": 1}}},
+
+    "Human": {"base_bonus": {"STR": 1, "DEX": 1, "CON": 1, "INT": 1, "WIS": 1, "CHA": 1}},
+
+    "Tiefling": {"base_bonus": {"CHA": 2, "INT": 1}}
+
+}
+
+
+
 
 racial_bonuses = {
 
@@ -222,9 +247,9 @@ def display_race():
 
     print("\n--- Character Races ---")
 
-    for number, action in enumerate(races, start=1):
+    for number, race_name in enumerate(races_data, start=1):
 
-        print(f"{number}. {action}")
+        print(f"{number}. {race_name}")
 
     print("---------------------")
 
@@ -353,38 +378,27 @@ while True:
         print("\nYour scores are assigned!")
 
     elif choice == "3":
-
-        # Logic for choosing a race
-
-        display_race()
-
-        race_index = get_user_choice("Enter the number for your character's race or 'q' to quit.", len(races))
-
-        if race_index != 'q':
-
-            selected_race = races[race_index]
-
-            character_sheet["character_race"] = selected_race
-
-            if selected_race in subrace_options:
-                available_subraces = subrace_options[selected_race]
-                while True:
-                    print(f"\n {selected_race} Subraces")
-                    for number, subraces in enumerate(available_subraces, start=1):
-                        print(f"{number}.{subraces}")
-                    subrace_choice = input("Enter the number for your character's subrace.")
-                    try:
-                        subrace_choice_int = int(subrace_choice) -1
-                    except ValueError:
-                        print("That isn't a number! Please try again.")
-                        continue
-                    if subrace_choice_int < 0 or subrace_choice_int >= len(available_subraces):
-                        print("That's not a number on the list. Try again.")
-                        continue
-                    selected_subrace = available_subraces[subrace_choice_int]
+    # Logic for choosing a race
+    display_race()
+    races_keys = list(races_data.keys())
+    races_index = get_user_choice("Enter the number for your character's race or 'q' to quit.", len(races_keys))
+    
+    if races_index != 'q':
+        selected_race = races_keys[races_index]
+        character_sheet["character_race"] = selected_race
+        races_info = races_data.get(selected_race)
+        
+        if "subraces" in races_info:
+            available_subraces = races_info["subraces"]
+            subraces_keys = list(available_subraces.keys())
+            print(f"\n {selected_race} Subraces")
+            for number, subrace_name in enumerate(subraces_keys, start=1):
+                print(f"{number}. {subrace_name}")
+                subrace_index = get_user_choice("Enter the number for your character's subrace.", len(subraces_keys))
+                if subrace_index != 'q':
+                    selected_subrace = subraces_keys[subrace_choice_int]
                     character_sheet["character_race"] = selected_subrace
-                    break  
-            print(f"\nYou have chosen {character_sheet['character_race']}!")
+        print(f"\nYou have chosen {character_sheet['character_race']}!")
 
     elif choice == "4":
 
